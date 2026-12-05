@@ -27,12 +27,9 @@ class SFTDataset(Dataset):
 
     @staticmethod
     def _load_data(file_path):
-        items = []
-        with open(file_path, "r", encoding="utf8")as f:
-            for line in f:
-                item = json.loads(line)
-                items.append(item)
-        return items
+        """读取标准 JSON 数组格式的问答数据"""
+        with open(file_path, "r", encoding="utf8") as f:
+            return json.load(f)
 
     def __getitem__(self, index):
         example = self.examples[index]

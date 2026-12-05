@@ -29,13 +29,9 @@ class SFTDataset(Dataset):
 
     @staticmethod
     def _load_data(file_path):
-        """逐行读取 JSONL 格式的问答数据，每行形如 {"query": "...", "answer": "..."}"""
-        items = []
-        with open(file_path, "r", encoding="utf8")as f:
-            for line in f:
-                item = json.loads(line)
-                items.append(item)
-        return items
+        """读取标准 JSON 数组格式的问答数据，每个元素形如 {"query": "...", "answer": "..."}"""
+        with open(file_path, "r", encoding="utf8") as f:
+            return json.load(f)
 
     def __getitem__(self, index):
         """将单条问答拼成多角色对话，并用 tokenizer 自带的模板渲染成纯文本（暂不转 token ID）"""

@@ -26,9 +26,8 @@ if tokenizer.pad_token is None:
     tokenizer.pad_token = tokenizer.eos_token
 
 items = []
-with open(Data.sft_path, "r", encoding="utf8")as f:
-    for line in f:
-        item = json.loads(line)
+with open(Data.sft_path, "r", encoding="utf8") as f:
+    for item in json.load(f):
         dialog = [
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": item["query"]},
