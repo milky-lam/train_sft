@@ -11,6 +11,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from torch.utils.data import DataLoader, Dataset
 import torch
 
+from config import Data, Model
+
 
 # ==============================================================================
 # 1. 自定义 SFT 数据集：读取 JSONL 并套用对话模板（Chat Template）
@@ -47,7 +49,7 @@ class SFTDataset(Dataset):
 # ==============================================================================
 # 2. 加载本地 Qwen2.5-0.5B-Instruct（4-bit 量化）并注入 LoRA 旁路
 # ==============================================================================
-model_path = r'E:\Users\koen\models\Qwen2.5-0.5B-Instruct'
+model_path = Model.path
 tokenizer = AutoTokenizer.from_pretrained(model_path)
 tokenizer.padding_side = "right"
 # Qwen2.5 原生自带独立的 pad_token (<|endoftext|>)，仅在缺失时兜底
@@ -116,10 +118,10 @@ def sft_collate(batch, tokenizer, end_str, max_length):
 
 collate_fn = functools.partial(sft_collate,
                                tokenizer=tokenizer,
-                               end_str="<|im_start|>assistant\n",
+                               end_str=Model.response_template,
                                max_length=512)
 
-sft_dataset = SFTDataset("./data/sft_data.json", tokenizer)
+sft_dataset = SFTDataset(Data.sft_path, tokenizer)
 data_loader = DataLoader(sft_dataset, batch_size=2, collate_fn=collate_fn, shuffle=True)
 epoch = 10
 neftune_noise_alpha = 10  # NEFTune 噪声强度超参（论文常用 5 / 10 / 15）

@@ -13,6 +13,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from torch.utils.data import DataLoader, Dataset
 import torch
 
+from config import Data, Model
+
 
 # ==============================================================================
 # 1. 自定义 SFT 数据集：读取 JSONL 并套用对话模板（Chat Template）
@@ -52,7 +54,7 @@ class SFTDataset(Dataset):
 # ==============================================================================
 # 2. 加载分词器、4-bit 量化基座模型，并注入 LoRA 可训练旁路（QLoRA）
 # ==============================================================================
-model_path = r'E:\Users\koen\models\Qwen2.5-0.5B-Instruct'
+model_path = Model.path
 tokenizer = AutoTokenizer.from_pretrained(model_path)
 tokenizer.padding_side = "right"          # 训练时统一在右侧补齐 pad_token
 # Qwen2.5 原生自带独立的 pad_token (<|endoftext|>)，与 eos_token (<|im_end|>) 不同，仅在缺失时兜底
@@ -142,10 +144,10 @@ def sft_collate(batch, tokenizer, end_str, max_length):
 # Qwen2.5 ChatML 模板中 assistant 回答前的边界为 "<|im_start|>assistant\n"
 collate_fn = functools.partial(sft_collate,
                                tokenizer=tokenizer,
-                               end_str="<|im_start|>assistant\n",
+                               end_str=Model.response_template,
                                max_length=512)
 
-sft_dataset = SFTDataset("./data/sft_data.json", tokenizer)
+sft_dataset = SFTDataset(Data.sft_path, tokenizer)
 data_loader = DataLoader(sft_dataset, batch_size=2, collate_fn=collate_fn, shuffle=True)
 epoch = 10
 

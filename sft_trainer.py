@@ -12,11 +12,13 @@ from peft import LoraConfig, get_peft_model, TaskType
 from transformers import AutoTokenizer, BitsAndBytesConfig, AutoModelForCausalLM
 from trl import SFTTrainer, SFTConfig, DataCollatorForCompletionOnlyLM
 
+from config import Data, Model
+
 
 # ==============================================================================
 # 1. 加载分词器（Qwen2.5-0.5B-Instruct）并准备带对话模板的 Dataset
 # ==============================================================================
-model_path = r'E:\Users\koen\models\Qwen2.5-0.5B-Instruct'
+model_path = Model.path
 tokenizer = AutoTokenizer.from_pretrained(model_path)
 tokenizer.padding_side = "right"          # 训练时在右侧补齐 pad_token
 # Qwen2.5 原生自带独立的 pad_token (<|endoftext|>)，仅在缺失时兜底
@@ -24,7 +26,7 @@ if tokenizer.pad_token is None:
     tokenizer.pad_token = tokenizer.eos_token
 
 items = []
-with open("./data/sft_data.json", "r", encoding="utf8")as f:
+with open(Data.sft_path, "r", encoding="utf8")as f:
     for line in f:
         item = json.loads(line)
         dialog = [
@@ -91,7 +93,7 @@ sft_config = SFTConfig(output_dir="./output_trl",    # 模型检查点（checkpo
 # 4. 配置 Completions-Only 遮罩器并启动全自动训练（SFTTrainer）
 # ==============================================================================
 # 标识「assistant 回答开始」的边界模板（Qwen2.5 ChatML 格式）
-response_template = "<|im_start|>assistant\n"
+response_template = Model.response_template
 
 # 官方封装的 Completions-Only 数据整理器（对应 sft_completions_only.py 里手写的 sft_collate）：
 # 会自动定位 response_template，将它之前的提问部分 label 设为 -100（交由 cross_entropy 自动忽略，只算回答部分 loss）

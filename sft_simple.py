@@ -6,8 +6,10 @@
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# 1. 指定本地预训练模型路径
-model_path = r'E:\Users\koen\models\Qwen2.5-0.5B-Instruct'
+from config import Model
+
+# 1. 指定本地预训练模型路径（统一在 config.py 中配置）
+model_path = Model.path
 
 # 2. 加载分词器与因果语言模型（bfloat16 半精度可节省约一半显存，RTX 40 系显卡原生支持）
 tokenizer = AutoTokenizer.from_pretrained(model_path)

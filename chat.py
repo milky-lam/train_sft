@@ -4,14 +4,16 @@ from threading import Thread
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
+from config import Model
+
 
 def main():
     parser = argparse.ArgumentParser(description="命令行启动本地对话模型（支持流式输出）")
     parser.add_argument(
         "--model",
         type=str,
-        default=r"E:\Users\koen\models\Qwen2.5-0.5B-Instruct",
-        help="本地模型路径（默认 Qwen2.5-0.5B-Instruct，微调后可传入 ./output_dir）",
+        default=Model.path,
+        help="本地模型路径（默认读取 config.py 的 Model.path，微调后可传入 ./output_dir）",
     )
     parser.add_argument("--max-new-tokens", type=int, default=512, help="单轮最大生成 token 数")
     args = parser.parse_args()
