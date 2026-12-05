@@ -1,0 +1,23 @@
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Training outputs & large model weights
+output/
+output_dir/
+checkpoints/
+logs/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
