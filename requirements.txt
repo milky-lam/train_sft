@@ -1,8 +1,8 @@
 # ==============================================================================
-# SFT 微调示例项目依赖清单 (覆盖 sft_simple / sft_completions_only / sft_NEFT / sft_trainer)
+# SFT 微调示例项目依赖清单 (覆盖 sft_simple / sft_completions_only / sft_NEFT / sft_trainer / chat)
 #
-# 注意：PyTorch 请优先根据本机 CUDA 版本从官网单独安装，例如 CUDA 12.1：
-#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# 注意：PyTorch 请优先根据本机 CUDA 版本从官网单独安装，例如 CUDA 12.8：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
 # 然后再执行：
 #   pip install -r requirements.txt
 # ==============================================================================
@@ -10,7 +10,7 @@
 # 深度学习框架（若已安装对应 CUDA 版本，pip 会自动跳过）
 torch>=2.2.0
 
-# 模型加载、分词与训练核心库（版本范围已对齐 Llama-3.1 及旧版 trl API）
+# 模型加载、分词与训练核心库（版本范围已对齐 Qwen2.5 及 trl==0.11.4 API）
 transformers>=4.44.0,<4.47.0
 accelerate>=0.33.0
 datasets>=2.20.0
@@ -21,8 +21,13 @@ bitsandbytes>=0.43.1
 
 # 锁定 trl 版本以兼容 sft_trainer.py 中的 DataCollatorForCompletionOnlyLM 与 max_seq_length
 trl==0.11.4
+rich>=13.0.0
 
-# 权重格式与分词器常见辅助依赖（配合 use_fast=False）
+# 数据与底层序列化依赖（datasets>=5.0 需 pyarrow>=21 与 numpy>=2.0 配套）
+numpy>=2.0.0
+pyarrow>=21.0.0
+
+# 权重格式与分词器常见辅助依赖
 safetensors>=0.4.3
 sentencepiece>=0.2.0
 protobuf>=3.20.0
