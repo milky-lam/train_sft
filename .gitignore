@@ -4,6 +4,9 @@
 .DS_Store
 Thumbs.db
 
+# Local env secrets / machine-specific paths
+.env
+
 # Python
 __pycache__/
 *.py[cod]
